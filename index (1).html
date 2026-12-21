@@ -1,0 +1,602 @@
+<!doctype html>
+<!--
+  كلمة اليوم — لعبة كلمات عربية يومية
+  © 2026 الأستاذ سعيد — الجزائر. جميع الحقوق محفوظة.
+  Kalimat Al-Yawm (Word of the Day) © 2026 Said, Algeria. All rights reserved.
+  وسم العمل / Work ID: KW-DZ-2026-0C129E4022A649A8
+-->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="author" content="الأستاذ سعيد — الجزائر" />
+<meta name="copyright" content="© 2026 الأستاذ سعيد. جميع الحقوق محفوظة." />
+<meta name="description" content="كلمة اليوم: لعبة كلمات عربية يومية. خمّن كلمة اليوم من خمسة حروف في ست محاولات." />
+<link rel="icon" href="data:," />
+<title>كلمة اليوم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;800&family=Amiri:wght@700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#e3efe9; --bg2:#cfe5da; --surface:#ffffff; --ink:#14302a; --muted:#5b756c;
+    --line:#b9d2c6; --tile-line:#9dbcae; --tile-fill:#ffffff;
+    --teal:#0e6b57; --teal-deep:#0a4f40; --sand:#d9a13b;
+    --correct:#1e8a5a; --present:#d9a13b; --absent:#7d8f88;
+    --key:#ffffff; --key-ink:#14302a; --shadow:0 10px 30px rgba(10,60,48,.14);
+    --tile: clamp(46px, 8.6dvh, 62px);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c1f1a; --bg2:#081712; --surface:#132b24; --ink:#e8f3ee; --muted:#9db8ad;
+      --line:#23443a; --tile-line:#33574c; --tile-fill:#132b24;
+      --teal:#2bb38d; --teal-deep:#2bb38d; --sand:#e0ac45;
+      --correct:#24996a; --present:#c9962f; --absent:#3a4f47;
+      --key:#1b382f; --key-ink:#e8f3ee; --shadow:0 10px 30px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Kufi Arabic",system-ui,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(120% 60% at 50% -10%, var(--bg2) 0%, transparent 60%),
+      var(--bg);
+    min-height:100dvh;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  button{font-family:inherit;cursor:pointer}
+
+  .top{display:flex;align-items:center;gap:8px;padding:2px 2px 8px}
+  .date{flex:1;min-width:0}
+  .date .d{font-weight:800;font-size:16px;line-height:1.3}
+  .date .n{font-size:12.5px;color:var(--muted)}
+  .iconbtn{
+    width:40px;height:40px;flex:0 0 40px;border-radius:12px;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);font-size:18px;font-weight:800;
+    display:grid;place-items:center;
+  }
+  .iconbtn:active{transform:scale(.94)}
+
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface);
+    border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:10px}
+  .tabs button{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:15px;
+    padding:9px 6px;border-radius:10px;min-height:42px}
+  .tabs button.on{background:var(--teal);color:#fff}
+
+  .board{display:grid;gap:6px;justify-content:center;margin:4px 0 8px}
+  .row{display:flex;gap:6px}
+  .row.shake{animation:shake .45s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+  .tile{
+    width:var(--tile);height:var(--tile);border:2px solid var(--tile-line);border-radius:12px;
+    background:var(--tile-fill);display:grid;place-items:center;
+    font-size:calc(var(--tile)*.48);font-weight:800;line-height:1;user-select:none;
+  }
+  .tile.filled{border-color:var(--teal)}
+  .tile.pop{animation:pop .14s ease}
+  @keyframes pop{50%{transform:scale(1.12)}}
+  .tile.flip{animation:flip .55s ease both}
+  @keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+  .tile.correct{background:var(--correct);border-color:var(--correct);color:#fff}
+  .tile.present{background:var(--present);border-color:var(--present);color:#fff}
+  .tile.absent{background:var(--absent);border-color:var(--absent);color:#fff}
+  .tile.bounce{animation:bounce .7s ease both}
+  @keyframes bounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-14px)}65%{transform:translateY(4px)}}
+
+  .msg{min-height:26px;text-align:center;font-size:14px;font-weight:600;color:var(--muted);padding:2px 8px}
+  .msg b{color:var(--ink)}
+  .hintbar{display:flex;justify-content:center;gap:8px;margin:2px 0 8px}
+  .hintbtn{border:1px solid var(--line);background:var(--surface);color:var(--teal-deep);
+    font-weight:800;font-size:13.5px;border-radius:999px;padding:7px 16px;min-height:36px}
+  .hintbtn:disabled{opacity:.45;cursor:default}
+
+  .kb{display:grid;gap:6px;max-width:520px;margin:0 auto}
+  .krow{display:flex;gap:5px;justify-content:center}
+  .key{
+    flex:1 1 0;min-width:0;height:52px;border:1px solid var(--line);border-radius:10px;
+    background:var(--key);color:var(--key-ink);font-size:19px;font-weight:800;padding:0;
+    box-shadow:0 2px 0 var(--line);
+  }
+  .key:active{transform:translateY(2px);box-shadow:none}
+  .key.correct{background:var(--correct);border-color:var(--correct);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+  .key.present{background:var(--present);border-color:var(--present);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+  .key.absent{background:var(--absent);border-color:var(--absent);color:#fff;opacity:.55;box-shadow:none}
+  .key.wide{flex:2.2 1 0;font-size:15px}
+  .key.enter{background:var(--teal);border-color:var(--teal);color:#fff}
+
+  .end{display:none;background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    box-shadow:var(--shadow);padding:18px 18px 16px;text-align:center;margin:10px auto 4px;max-width:460px}
+  .end.show{display:block;animation:rise .35s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}}
+  .end .verdict{font-size:15px;font-weight:800;color:var(--teal-deep)}
+  .end .word{font-family:"Amiri",serif;font-size:46px;font-weight:700;line-height:1.25;margin:2px 0 0}
+  .end .meaning{color:var(--muted);font-size:14.5px;line-height:1.8}
+  .end .next{font-size:13px;color:var(--muted);margin-top:10px}
+  .end .next b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .btn{border:0;border-radius:12px;padding:11px 20px;font-weight:800;font-size:15px;min-height:46px}
+  .btn.primary{background:var(--teal);color:#fff}
+  .btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+  .btn:active{transform:scale(.97)}
+
+  footer{text-align:center;color:var(--muted);font-size:12.5px;padding:14px 6px 4px}
+
+  .overlay{position:fixed;inset:0;background:rgba(5,20,16,.55);display:none;place-items:center;
+    padding:18px;z-index:40}
+  .overlay.show{display:grid}
+  .card{background:var(--surface);color:var(--ink);border-radius:20px;max-width:440px;width:100%;
+    padding:22px 22px 18px;box-shadow:var(--shadow);max-height:88dvh;overflow:auto}
+  .card h2{margin:0 0 10px;font-size:19px;font-weight:800}
+  .card p{font-size:14.5px;line-height:1.9;margin:0 0 10px;color:var(--ink)}
+  .card .small{color:var(--muted);font-size:13px}
+  .demo{display:flex;gap:5px;margin:8px 0 4px}
+  .demo .tile{width:42px;height:42px;font-size:20px;border-radius:9px}
+  .card .close{width:100%;margin-top:12px}
+  .aboutword{font-family:"Amiri",serif;font-size:34px;font-weight:700;text-align:center;margin:4px 0 2px}
+  .center{text-align:center}
+
+  .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;
+    padding:11px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:60;white-space:nowrap}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+  .confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:fall linear both}
+  @keyframes fall{to{transform:translateY(110dvh) rotate(680deg)}}
+  @media (prefers-reduced-motion: reduce){
+    .tile.flip,.tile.bounce,.tile.pop,.row.shake,.end.show{animation:none}
+    .confetti{display:none}
+  }
+  @media (min-width:700px){
+    .wrap{padding-top:22px}
+    .key{height:56px;font-size:20px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="date">
+      <div class="d" id="dateLine"></div>
+      <div class="n" id="puzzleLine"></div>
+    </div>
+    <button class="iconbtn" id="helpBtn" aria-label="كيف ألعب">؟</button>
+    <button class="iconbtn" id="aboutBtn" aria-label="حول اللعبة">ⓘ</button>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button id="tabDaily" class="on" role="tab">كلمة اليوم</button>
+    <button id="tabFree" role="tab">تدريب حر</button>
+  </div>
+
+  <div class="board" id="board" aria-label="لوحة اللعب"></div>
+  <div class="msg" id="msg"></div>
+  <div class="hintbar"><button class="hintbtn" id="hintBtn">💡 تلميح: معنى الكلمة</button></div>
+
+  <section class="end" id="end"></section>
+
+  <div class="kb" id="kb"></div>
+
+  <footer>© 2026 كلمة اليوم — الأستاذ سعيد</footer>
+</div>
+
+<div class="overlay" id="helpOverlay" role="dialog" aria-modal="true">
+  <div class="card">
+    <h2>كيف تلعب؟</h2>
+    <p>خمّن كلمة عربية من <b>خمسة حروف</b> في <b>ست محاولات</b>. بعد كل محاولة تتلوّن الحروف لتقودك إلى الكلمة:</p>
+    <div class="demo">
+      <div class="tile correct">م</div><div class="tile">ك</div><div class="tile">ت</div><div class="tile">ب</div><div class="tile">ة</div>
+    </div>
+    <p class="small">الأخضر: الحرف صحيح وفي مكانه.</p>
+    <div class="demo">
+      <div class="tile">ح</div><div class="tile present">د</div><div class="tile">ي</div><div class="tile">ق</div><div class="tile">ة</div>
+    </div>
+    <p class="small">الذهبي: الحرف موجود في الكلمة لكن في مكان آخر.</p>
+    <div class="demo">
+      <div class="tile">س</div><div class="tile">ف</div><div class="tile">ي</div><div class="tile absent">ن</div><div class="tile">ة</div>
+    </div>
+    <p class="small">الرمادي: الحرف غير موجود في الكلمة.</p>
+    <p>كلمة جديدة كل يوم عند منتصف الليل، وهي نفسها لجميع اللاعبين. وإن علقت، اضغط «تلميح» ليظهر لك معنى الكلمة. في «تدريب حر» تلعب كلمات بلا حدّ.</p>
+    <button class="btn primary close" data-close>ابدأ اللعب</button>
+  </div>
+</div>
+
+<div class="overlay" id="aboutOverlay" role="dialog" aria-modal="true">
+  <div class="card center">
+    <div class="aboutword">كلمة اليوم</div>
+    <p>لعبة كلمات عربية يومية: كلمة من خمسة حروف كل يوم، بمعناها، لتُثري لغتك وتتحدّى أصدقاءك.</p>
+    <p><b>الأستاذ سعيد</b></p>
+    <p class="small">© 2026 كلمة اليوم — الأستاذ سعيد. جميع الحقوق محفوظة.</p>
+    <button class="btn primary close" data-close>إغلاق</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* كلمة اليوم © 2026 الأستاذ سعيد — الجزائر */
+var _kw = "KW-DZ-2026-0C129E4022A649A8"; /* وسم العمل */
+var _kwSeed = [0x0C12, 0x9E40, 0x22A6, 0x49A8]; /* بذرة ترتيب الكلمات */
+
+/* [الكلمة، معناها] — كل كلمة خمسة حروف */
+var WORDS = [
+["مكتبة","مكان تُحفظ فيه الكتب وتُقرأ"],["حديقة","مكان فيه أشجار وأزهار للتنزه"],
+["مدرسة","مكان يتعلم فيه التلاميذ"],["سفينة","مركب كبير يبحر في البحر"],
+["سيارة","مركبة تسير على الطرقات"],["دراجة","مركبة بعجلتين تُدفع بالقدمين"],
+["حافلة","مركبة كبيرة تنقل الركاب"],["شاحنة","مركبة كبيرة لنقل البضائع"],
+["منطاد","بالون كبير يطير في السماء"],["صاروخ","مركبة تنطلق إلى الفضاء"],
+["غواصة","مركب يسير تحت الماء"],["قاطرة","تجرّ عربات القطار"],
+["صحراء","أرض واسعة قليلة المطر"],["بحيرة","ماء تحيط به اليابسة من كل جهة"],
+["جزيرة","يابسة يحيط بها الماء"],["سحابة","تتجمع في السماء وينزل منها المطر"],
+["عاصفة","ريح شديدة مع مطر أو رمل"],["كثبان","تلال من الرمل في الصحراء"],
+["وديان","منخفضات تجري فيها المياه"],["سواحل","أطراف اليابسة عند البحر"],
+["كواكب","أجرام تدور حول الشمس"],["حجارة","قطع صلبة من الصخر"],
+["مرجان","كائن بحري يبني شعابًا ملونة"],["ياقوت","حجر كريم أحمر غالبًا"],
+["معادن","كالحديد والنحاس والذهب"],["واحات","بقع خضراء وسط الصحراء"],
+["غزلان","حيوانات رشيقة سريعة العدو"],["ثعالب","حيوانات تُعرف بالمكر"],
+["حمامة","طائر يرمز إلى السلام"],["عصفور","طائر صغير مغرّد"],
+["بطريق","طائر لا يطير يعيش في البرد"],["نعامة","أكبر الطيور وأسرعها عدوًا"],
+["دجاجة","طائر أليف يبيض"],["حيتان","أضخم حيوانات البحر"],
+["ثعبان","زاحف طويل بلا أرجل"],["فراشة","حشرة بأجنحة ملونة"],
+["جرادة","حشرة تقفز وتأكل الزرع"],["ذبابة","حشرة صغيرة طنّانة"],
+["بعوضة","حشرة تمتص الدم"],["ضفادع","تعيش في الماء واليابسة وتقفز"],
+["نافذة","فتحة يدخل منها الضوء والهواء"],["طاولة","توضع عليها الأشياء ويُؤكل عليها"],
+["وسادة","توضع تحت الرأس عند النوم"],["سجادة","تُفرش على الأرض"],
+["ستارة","تُعلّق على النافذة"],["مصباح","أداة للإضاءة"],
+["مفتاح","يُفتح به القفل"],["حقيبة","تُحمل فيها الأغراض"],
+["محفظة","يوضع فيها المال والأوراق"],["نظارة","تُلبس على العينين لتحسين النظر"],
+["حاسوب","جهاز لمعالجة المعلومات"],["رواية","قصة طويلة في كتاب"],
+["قصيدة","نص شعري موزون"],["خريطة","رسم يبين الأماكن والطرقات"],
+["بوصلة","أداة لمعرفة الجهات"],["منظار","يقرّب الأشياء البعيدة"],
+["مطرقة","أداة للطرق والدق"],["منشار","أداة لقطع الخشب"],
+["مسمار","يُدق لتثبيت الأشياء"],["زجاجة","وعاء من الزجاج للسوائل"],
+["فنجان","كوب صغير للقهوة"],["ملعقة","يُؤكل بها الطعام"],
+["مقلاة","يُقلى فيها الطعام"],["ثلاجة","تحفظ الطعام باردًا"],
+["غسالة","جهاز لغسل الملابس"],["مكنسة","يُكنس بها الغبار"],
+["كسكسي","طبق جزائري من السميد المفتول"],["زيتون","ثمر يُعصر منه الزيت"],
+["تفاحة","ثمرة حلوة حمراء أو خضراء"],["ليمون","ثمر حامض أصفر"],
+["طماطم","خضرة حمراء في أغلب الأطباق"],["بطاطا","درنة تُطبخ بطرق كثيرة"],
+["نعناع","نبتة عطرية للشاي"],["شوربة","حساء ساخن يُقدّم أولًا"],
+["مقروط","حلوى جزائرية محشوة بالتمر"],["محاجب","فطائر جزائرية محشوة بالبصل والطماطم"],
+["فطيرة","عجينة مخبوزة محشوة"],["معلمة","تدرّس التلاميذ"],
+["طبيبة","تعالج المرضى"],["مهندس","يصمم البنايات والآلات"],
+["مزارع","يحرث الأرض ويزرعها"],["شعراء","ينظمون القصائد"],
+["صديقة","رفيقة قريبة إلى القلب"],["جيران","يسكنون قرب بيتك"],
+["حفيدة","ابنة الابن أو البنت"],["مجاهد","قاتل دفاعًا عن وطنه"],
+["شهداء","ماتوا في سبيل الوطن"],["مدينة","تجمع سكاني كبير"],
+["عاصمة","المدينة الأولى في الدولة"],["ميناء","ترسو فيه السفن"],
+["مخبزة","يُصنع فيها الخبز ويُباع"],["مزرعة","أرض تُزرع وتُربّى فيها المواشي"],
+["بستان","حديقة أشجار مثمرة"],["مساجد","بيوت الصلاة"],
+["متاحف","تُعرض فيها الآثار والتحف"],["مسارح","تُعرض فيها المسرحيات"],
+["ملاعب","تُمارس فيها الرياضة"],["مصانع","تُصنع فيها المنتجات"],
+["شوارع","طرقات داخل المدينة"],["وهران","مدينة جزائرية على البحر غربًا"],
+["عنابة","مدينة جزائرية على البحر شرقًا"],["بجاية","مدينة جزائرية ساحلية"],
+["ورقلة","مدينة جزائرية في الجنوب"],["صداقة","علاقة مودة بين الأصدقاء"],
+["كرامة","عزة النفس وشرفها"],["عدالة","إعطاء كل ذي حق حقه"],
+["حقيقة","ما ثبت وصدق"],["معرفة","إدراك الأشياء والعلم بها"],
+["ثقافة","علوم وفنون وعادات مجتمع"],["حضارة","تقدم أمة في العمران والعلوم"],
+["تاريخ","دراسة أحداث الماضي"],["كلمات","تتكون منها الجمل"],
+["حكاية","قصة تُروى"],["سعادة","شعور بالفرح والرضا"],
+["شجاعة","الإقدام وعدم الخوف"],["دراسة","طلب العلم وتحصيله"],
+["قراءة","الاطلاع على المكتوب"],["كتابة","تدوين الكلام بالحروف"],
+["رياضة","نشاط بدني لصحة الجسم"],["سباحة","الحركة في الماء"],
+["بطولة","مسابقة للفوز باللقب"],["هدايا","ما يُقدّم إكرامًا ومحبة"],
+["سروال","لباس لأسفل الجسم"],["فستان","لباس نسائي"],
+["عمامة","ما يُلف على الرأس"],["عباءة","لباس واسع يُلبس فوق الثياب"],
+["برنوس","لباس جزائري تقليدي من الصوف"],["جلابة","لباس تقليدي واسع بغطاء رأس"],
+["جوارب","تُلبس في القدمين"],["قلادة","حلي يُلبس في العنق"],
+["منارة","برج يهدي السفن بالضوء"],["كراسة","دفتر صغير للكتابة"],
+["منازل","بيوت السكن"],["مطابخ","يُطهى فيها الطعام"],
+["جدران","حيطان البناء"],["كراسي","يُجلس عليها"],
+["هواتف","أجهزة للاتصال"],["دفاتر","يُكتب فيها الدرس"],
+["لوحات","رسوم فنية أو ألواح"],["سلالم","يُصعد بها إلى الأعلى"],
+["عجلات","تدور لتسيير المركبات"],["قوارب","مراكب صغيرة"],
+["مقاهي","يُشرب فيها الشاي والقهوة"],["مطاعم","يُقدّم فيها الطعام"],
+["فنادق","ينزل فيها المسافرون"],["مسابح","أحواض للسباحة"],
+["ساحات","فضاءات واسعة مفتوحة"],["طرقات","مسالك تسير فيها المركبات"],
+["حفلات","مناسبات فرح واجتماع"],["خواتم","حلي تُلبس في الأصابع"],
+["قمصان","ألبسة لأعلى الجسم"],["معاطف","ألبسة ثقيلة للبرد"],
+["ضحكات","علامات الفرح والسرور"],["ثورات","انتفاضات الشعوب"],
+["مواسم","أوقات من السنة"],["عقارب","حيوانات صغيرة لادغة"],
+["شاشات","تُعرض عليها الصور"],["ساعات","تقيس الوقت"],
+["محطات","تقف فيها الحافلات والقطارات"],["متاجر","تُباع فيها السلع"],
+["عربات","تجرّها القاطرة أو الدواب"]
+];
+
+var ROWS = 6, COLS = 5;
+var KB_ROWS = [
+  "ضصثقفغعهخح".split(""),
+  "جدذرزشسيبل".split(""),
+  "اتنمكطظوةء".split("")
+];
+var WIN_WORDS = ["مذهل! من أول محاولة","عبقري!","رائع!","أحسنت!","جيد جدًا!","في آخر لحظة!"];
+
+/* ترتيب ثابت مخلوط للكلمات حتى لا تتوالى كلمات من صنف واحد */
+function shuffledWords(){
+  var a = WORDS.slice(), s = (_kwSeed[2] ^ _kwSeed[3]) >>> 0;
+  function rnd(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+var ORDER = shuffledWords();
+var LAUNCH = new Date(2026, 11, 21); /* 21 ديسمبر 2026 = الكلمة رقم 1 */
+function dayInfo(){
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var n = Math.round((today - LAUNCH) / 86400000);
+  if (n < 0) n = 0;
+  return { num: n + 1, entry: ORDER[n % ORDER.length], today: today };
+}
+
+function newGame(entry){ return { word: entry[0], meaning: entry[1], guesses: [], current: "", done: false, won: false, hint: false }; }
+var daily = dayInfo();
+var games = { daily: newGame(daily.entry), free: null };
+var mode = "daily", busy = false, countdownTimer = null;
+function game(){ return games[mode]; }
+
+var $ = function(id){ return document.getElementById(id); };
+var boardEl = $("board"), kbEl = $("kb"), msgEl = $("msg"), endEl = $("end");
+
+var tileEls = [];
+for (var r = 0; r < ROWS; r++){
+  var row = document.createElement("div"); row.className = "row"; row.id = "row" + r;
+  tileEls.push([]);
+  for (var c = 0; c < COLS; c++){
+    var t = document.createElement("div"); t.className = "tile";
+    row.appendChild(t); tileEls[r].push(t);
+  }
+  boardEl.appendChild(row);
+}
+var keyEls = {};
+KB_ROWS.forEach(function(letters){
+  var kr = document.createElement("div"); kr.className = "krow";
+  letters.forEach(function(ch){
+    var b = document.createElement("button");
+    b.className = "key"; b.textContent = ch; b.setAttribute("aria-label", "حرف " + ch);
+    b.addEventListener("click", function(){ press(ch); });
+    keyEls[ch] = b; kr.appendChild(b);
+  });
+  kbEl.appendChild(kr);
+});
+(function(){
+  var kr = document.createElement("div"); kr.className = "krow";
+  var del = document.createElement("button");
+  del.className = "key wide"; del.textContent = "⌫ حذف";
+  del.addEventListener("click", function(){ press("DEL"); });
+  var ent = document.createElement("button");
+  ent.className = "key wide enter"; ent.textContent = "إدخال ↵";
+  ent.addEventListener("click", function(){ press("ENTER"); });
+  kr.appendChild(ent); kr.appendChild(del);
+  kbEl.appendChild(kr);
+})();
+
+function evaluate(guess, word){
+  var res = ["absent","absent","absent","absent","absent"], left = {};
+  var i;
+  for (i = 0; i < COLS; i++){
+    if (guess[i] === word[i]) res[i] = "correct";
+    else left[word[i]] = (left[word[i]] || 0) + 1;
+  }
+  for (i = 0; i < COLS; i++){
+    if (res[i] !== "correct" && left[guess[i]] > 0){ res[i] = "present"; left[guess[i]]--; }
+  }
+  return res;
+}
+
+function render(flipRow){
+  var g = game();
+  for (var r = 0; r < ROWS; r++){
+    var guess = g.guesses[r];
+    var states = guess ? evaluate(guess, g.word) : null;
+    for (var c = 0; c < COLS; c++){
+      var t = tileEls[r][c];
+      t.className = "tile"; t.style.animationDelay = "";
+      if (guess){
+        t.textContent = guess[c];
+        t.classList.add(states[c]);
+        if (r === flipRow){ t.classList.add("flip"); t.style.animationDelay = (c * 0.11) + "s"; }
+      } else if (r === g.guesses.length && !g.done && g.current[c]){
+        t.textContent = g.current[c]; t.classList.add("filled");
+      } else t.textContent = "";
+    }
+  }
+  var rank = { absent:1, present:2, correct:3 }, best = {};
+  g.guesses.forEach(function(guess){
+    var st = evaluate(guess, g.word);
+    for (var i = 0; i < COLS; i++)
+      if (!best[guess[i]] || rank[st[i]] > rank[best[guess[i]]]) best[guess[i]] = st[i];
+  });
+  Object.keys(keyEls).forEach(function(ch){
+    keyEls[ch].className = "key" + (best[ch] ? " " + best[ch] : "");
+  });
+  $("hintBtn").disabled = g.hint || g.done;
+  $("hintBtn").textContent = g.hint ? "💡 ظهر التلميح" : "💡 تلميح: معنى الكلمة";
+  msgEl.innerHTML = g.hint && !g.done ? "المعنى: <b>" + g.meaning + "</b>" : "";
+  renderEnd();
+}
+
+function toast(text){
+  var el = $("toast"); el.textContent = text; el.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ el.classList.remove("show"); }, 1900);
+}
+
+function press(k){
+  var g = game();
+  if (busy || g.done) return;
+  if (k === "DEL"){ g.current = g.current.slice(0, -1); render(); return; }
+  if (k === "ENTER"){ submit(); return; }
+  if (g.current.length >= COLS) return;
+  g.current += k;
+  render();
+  var t = tileEls[g.guesses.length][g.current.length - 1];
+  t.classList.add("pop");
+}
+
+function submit(){
+  var g = game();
+  if (g.current.length < COLS){
+    var row = $("row" + g.guesses.length);
+    row.classList.remove("shake"); void row.offsetWidth; row.classList.add("shake");
+    toast("الكلمة من خمسة حروف");
+    return;
+  }
+  if (g.guesses.indexOf(g.current) !== -1){ toast("جرّبت هذه الكلمة من قبل"); return; }
+  var rowIdx = g.guesses.length;
+  g.guesses.push(g.current);
+  var won = g.current === g.word;
+  g.current = "";
+  busy = true;
+  render(rowIdx);
+  setTimeout(function(){
+    busy = false;
+    if (won){
+      g.done = true; g.won = true;
+      tileEls[rowIdx].forEach(function(t, i){
+        t.classList.remove("flip"); t.classList.add("bounce");
+        t.style.animationDelay = (i * 0.09) + "s";
+      });
+      confetti(); renderEnd(); $("hintBtn").disabled = true; msgEl.innerHTML = "";
+    } else if (g.guesses.length >= ROWS){
+      g.done = true; render();
+    }
+  }, 5 * 110 + 420);
+}
+
+function resultText(){
+  var g = games.daily;
+  var squares = { correct:"🟩", present:"🟨", absent:"⬜" };
+  var lines = g.guesses.map(function(guess){
+    return evaluate(guess, g.word).map(function(s){ return squares[s]; }).join("");
+  });
+  return "كلمة اليوم #" + daily.num + " — " + (g.won ? g.guesses.length : "X") + "/" + ROWS +
+         (g.hint ? " 💡" : "") + "\n" + lines.join("\n");
+}
+
+function renderEnd(){
+  var g = game();
+  clearInterval(countdownTimer);
+  if (!g.done){ endEl.className = "end"; endEl.innerHTML = ""; return; }
+  var verdict = g.won ? WIN_WORDS[g.guesses.length - 1] : "انتهت المحاولات";
+  var html = '<div class="verdict">' + verdict + '</div>' +
+    '<div class="word">' + g.word + '</div>' +
+    '<div class="meaning">' + g.meaning + '</div>';
+  if (mode === "daily"){
+    html += '<div class="next">الكلمة التالية بعد <b id="cd">--:--:--</b></div>' +
+      '<div class="actions">' +
+      '<button class="btn primary" id="copyBtn">انسخ نتيجتك</button>' +
+      '<button class="btn ghost" id="goFree">العب تدريبًا حرًا</button></div>';
+  } else {
+    html += '<div class="actions"><button class="btn primary" id="againBtn">كلمة جديدة</button></div>';
+  }
+  endEl.innerHTML = html;
+  endEl.className = "end show";
+  if (mode === "daily"){
+    var tick = function(){
+      var el = $("cd"); if (!el) return;
+      var now = new Date();
+      var midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      var s = Math.max(0, Math.floor((midnight - now) / 1000));
+      var p = function(n){ return (n < 10 ? "0" : "") + n; };
+      el.textContent = p(Math.floor(s/3600)) + ":" + p(Math.floor(s%3600/60)) + ":" + p(s%60);
+    };
+    tick(); countdownTimer = setInterval(tick, 1000);
+    $("copyBtn").addEventListener("click", function(){
+      var text = resultText();
+      function ok(){ toast("نُسخت نتيجتك — الصقها أين تشاء"); }
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); ok(); } catch(e){ toast("تعذّر النسخ"); }
+        ta.remove();
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(ok, fallback);
+      else fallback();
+    });
+    $("goFree").addEventListener("click", function(){ setMode("free"); });
+  } else {
+    $("againBtn").addEventListener("click", function(){
+      games.free = newGame(randomEntry()); render();
+    });
+  }
+}
+
+function randomEntry(){
+  var e;
+  do { e = WORDS[Math.floor(Math.random() * WORDS.length)]; }
+  while (e[0] === daily.entry[0] || (games.free && e[0] === games.free.word));
+  return e;
+}
+
+function setMode(m){
+  mode = m;
+  if (m === "free" && !games.free) games.free = newGame(randomEntry());
+  $("tabDaily").classList.toggle("on", m === "daily");
+  $("tabFree").classList.toggle("on", m === "free");
+  $("puzzleLine").textContent = m === "daily"
+    ? "الكلمة رقم " + daily.num + " · خمسة حروف في ست محاولات"
+    : "كلمات بلا حدّ · خمسة حروف في ست محاولات";
+  render();
+}
+$("tabDaily").addEventListener("click", function(){ setMode("daily"); });
+$("tabFree").addEventListener("click", function(){ setMode("free"); });
+$("hintBtn").addEventListener("click", function(){
+  var g = game(); if (g.done || g.hint) return;
+  g.hint = true; render();
+});
+
+function openOverlay(id){ $(id).classList.add("show"); }
+$("helpBtn").addEventListener("click", function(){ openOverlay("helpOverlay"); });
+$("aboutBtn").addEventListener("click", function(){ openOverlay("aboutOverlay"); });
+document.querySelectorAll(".overlay").forEach(function(o){
+  o.addEventListener("click", function(e){
+    if (e.target === o || e.target.hasAttribute("data-close")) o.classList.remove("show");
+  });
+});
+
+var NORMALIZE = {"أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ى":"ي","ؤ":"ء","ئ":"ء"};
+document.addEventListener("keydown", function(e){
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (document.querySelector(".overlay.show")){
+    if (e.key === "Escape" || e.key === "Enter")
+      document.querySelectorAll(".overlay").forEach(function(o){ o.classList.remove("show"); });
+    return;
+  }
+  if (e.key === "Enter"){ press("ENTER"); }
+  else if (e.key === "Backspace"){ e.preventDefault(); press("DEL"); }
+  else if (e.key.length === 1){
+    var ch = NORMALIZE[e.key] || e.key;
+    if (keyEls[ch]) press(ch);
+  }
+});
+
+function confetti(){
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var box = document.createElement("div"); box.className = "confetti";
+  var colors = ["#1e8a5a","#d9a13b","#0e6b57","#e8c96a","#3fb98a"];
+  for (var i = 0; i < 46; i++){
+    var p = document.createElement("i");
+    p.style.left = (Math.random() * 100) + "%";
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (1.6 + Math.random() * 1.4) + "s";
+    p.style.animationDelay = (Math.random() * 0.35) + "s";
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(function(){ box.remove(); }, 3800);
+}
+
+$("dateLine").textContent = new Intl.DateTimeFormat("ar-u-nu-latn", {
+  weekday: "long", day: "numeric", month: "long", year: "numeric"
+}).format(daily.today);
+document.body.setAttribute("data-work", _kw);
+setMode("daily");
+</script>
+</body>
+</html>
